@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách hóa đơn</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: #f6f8fb;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #198754;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            padding: 15px 20px;
+        }
+
+        .table-container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table th {
+            background-color: #198754 !important;
+            color: white;
+        }
+
+        table td {
+            vertical-align: middle;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #ebf9f0;
+            transition: 0.3s;
+        }
+
+        .pagination .page-link {
+            border-radius: 8px;
+            color: #198754;
+        }
+
+        .pagination .active .page-link {
+            background-color: #198754;
+            color: white;
+            border: none;
+        }
+
+        .btn-info {
+            background-color: #20c997;
+            border: none;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+        }
+
+        .btn-info:hover {
+            background-color: #17a589;
+        }
+
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5c636a;
+        }
+    </style>
+
+</head>
+<body class="container">
+
+<h2 class="text-center">🧾 Danh sách Hóa đơn</h2>
+
+<!-- Thanh tìm kiếm -->
+<form method="get" th:action="@{/invoice/list}" class="search-bar mb-4 d-flex flex-wrap gap-2 justify-content-center">
+    <input type="text" name="keyword" class="form-control w-25"
+           placeholder="🔍 Tìm theo tên khách hàng..."
+           th:value="${keyword}">
+    <input type="date" name="startDate" class="form-control w-auto" th:value="${startDate}">
+    <input type="date" name="endDate" class="form-control w-auto" th:value="${endDate}">
+    <button type="submit" class="btn btn-success px-4">Tìm kiếm</button>
+</form>
+
+<!-- Bảng hóa đơn -->
+<div class="table-container">
+    <table class="table table-bordered table-hover text-center align-middle mb-0">
+        <thead>
+        <tr>
+            <th>Mã HD</th>
+            <th>Tên KH</th>
+            <th>Ngày tạo</th>
+            <th>Tổng tiền</th>
+            <th>Chức năng</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="inv : ${invoices}">
+            <td th:text="${inv.id}"></td>
+            <td th:text="${inv.tenNguoiDung}"></td>
+            <td th:text="${#temporals.format(inv.ngayTao, 'dd/MM/yyyy')}"></td>
+            <td th:text="${#numbers.formatDecimal(inv.tongTien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+            <td>
+                <a th:href="@{'/invoice/detail/' + ${inv.id}}" class="btn btn-info btn-sm">Chi tiết</a>
+                <a th:href="@{'/invoice/delete/' + ${inv.id}}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Bạn có chắc muốn xóa?')">Xóa</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Phân trang -->
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <a href="/order" class="btn btn-secondary">⬅ Quay lại đặt hàng</a>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/invoice/list(page=${currentPage - 1}, keyword=${keyword})}">«</a>
+            </li>
+
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/invoice/list(page=${i}, keyword=${keyword})}"
+                   th:text="${i + 1}"></a>
+            </li>
+
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/invoice/list(page=${currentPage + 1}, keyword=${keyword})}">»</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</body>
+</html>
